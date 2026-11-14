@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "linspectacles-ipc-inspector",
+  "name": "IPC Inspector",
+  "version": "0.0.13",
+  "author": "brunonlinespace",
+  "editor": "brunonlinespace",
+  "publisher": "brunonlinespace",
+  "organization_id": "linspectacles",
+  "organization_url": "https://github.com/linspectacles/",
+  "repository": "https://github.com/linspectacles/ipc-inspector",
+  "order": 48,
+  "entrypoint": "ipc_inspector/applet.py",
+  "factory": "create_applet",
+  "standalone": "standalone.py",
+  "description": "Read-only inspection of anonymous pipes, named FIFOs, Unix-domain sockets, POSIX message queues, and SysV IPC objects.",
+  "platforms": [
+    "linux"
+  ],
+  "read_only": true
+}
