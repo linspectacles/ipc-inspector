@@ -4,7 +4,7 @@
 
 IPC Inspector is a read-only browser for several native Linux inter-process communication mechanisms: anonymous pipes, named FIFOs, Unix-domain sockets, POSIX message queues and System V IPC objects.
 
-Current release: **0.0.13**
+Current release: **0.0.15**
 
 Repository: <https://github.com/linspectacles/ipc-inspector>
 

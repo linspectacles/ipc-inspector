@@ -29,7 +29,7 @@ from .ipc_data import (
 
 APPLET_ID = "linspectacles-ipc-inspector"
 APPLET_NAME = "IPC Inspector"
-APPLET_VERSION = "0.0.13"
+APPLET_VERSION = "0.0.15"
 APPLET_AUTHOR = "brunonlinespace"
 APPLET_EDITOR = "brunonlinespace"
 
@@ -310,7 +310,7 @@ class IPCInspectorTab(QWidget):
         self.view_combo = QComboBox(); self.view_combo.setMinimumWidth(170)
         for key in MODES: self.view_combo.addItem(MODE_TITLES[key], key)
         self.view_combo.currentIndexChanged.connect(self._view_changed); top.addWidget(self.view_combo)
-        self.fifo_folder_btn = QPushButton("Scan Folder..."); self.fifo_folder_btn.setToolTip("Explicitly scan a selected directory for named FIFO nodes."); self.fifo_folder_btn.clicked.connect(self.scan_fifo_folder); top.addWidget(self.fifo_folder_btn)
+        self.fifo_folder_btn = QPushButton("Scan Folder..."); self.fifo_folder_btn.setToolTip("Explicitly scan a selected directory for named FIFO nodes."); self.fifo_folder_btn.clicked.connect(self.scan_fifo_folder)
         self.fifo_clear_btn = QPushButton("Active Only"); self.fifo_clear_btn.setToolTip("Clear the folder scan and return the FIFO inventory to active named FIFOs only."); self.fifo_clear_btn.clicked.connect(self.clear_fifo_folder_scan); top.addWidget(self.fifo_clear_btn)
         self.refresh_btn = QPushButton("Refresh"); self.refresh_btn.clicked.connect(self.refresh_active); top.addWidget(self.refresh_btn)
         self.options_btn = QPushButton("Options..."); self.options_btn.clicked.connect(self.show_options); top.addWidget(self.options_btn); root.addLayout(top)
@@ -319,7 +319,7 @@ class IPCInspectorTab(QWidget):
         self.search = QLineEdit(); self.search.setPlaceholderText("Search current inventory..."); self.search.setMaximumWidth(340); self.search.textChanged.connect(self._on_search); filters.addWidget(self.search)
         self.filter_label = QLabel("State:"); ff = self.filter_label.font(); ff.setBold(True); self.filter_label.setFont(ff); filters.addWidget(self.filter_label)
         self.filter_combo = QComboBox(); self.filter_combo.setMinimumWidth(190); self.filter_combo.currentTextChanged.connect(self._on_filter); filters.addWidget(self.filter_combo)
-        self.filter_status = QLabel(""); it = self.filter_status.font(); it.setItalic(True); self.filter_status.setFont(it); filters.addWidget(self.filter_status); filters.addStretch(1); root.addLayout(filters)
+        self.filter_status = QLabel(""); it = self.filter_status.font(); it.setItalic(True); self.filter_status.setFont(it); filters.addWidget(self.filter_status); filters.addStretch(1); filters.addWidget(self.fifo_folder_btn); root.addLayout(filters)
 
         self.splitter = QSplitter(Qt.Orientation.Horizontal); root.addWidget(self.splitter, 1)
         self.table = QTableWidget(); self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows); self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection); self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers); self.table.setAlternatingRowColors(True); self.table.verticalHeader().setVisible(False)
@@ -353,7 +353,7 @@ class IPCInspectorTab(QWidget):
         if self.inventory != "fifos" or self._refreshing:
             return
         start = str(self.fifo_scan_root or Path.home())
-        chosen = QFileDialog.getExistingDirectory(self, "Scan Folder for FIFOs", start, QFileDialog.Option.ShowDirsOnly)
+        chosen = QFileDialog.getExistingDirectory(None, "Scan Folder for FIFOs", start)
         if not chosen:
             return
         answer = QMessageBox.question(
@@ -442,8 +442,8 @@ class IPCInspectorTab(QWidget):
 
     def _configure_filter(self):
         self.filter_combo.blockSignals(True); self.filter_combo.clear(); saved = str(self.runtime[self.inventory]["filter"] or "")
-        ff = self.filter_label.font(); ff.setBold(self.inventory != "pipes"); self.filter_label.setFont(ff)
-        self.filter_label.setStyleSheet("font-weight: 600;" if self.inventory == "pipes" else "")
+        ff = self.filter_label.font(); ff.setBold(self.inventory not in ("pipes", "fifos")); self.filter_label.setFont(ff)
+        self.filter_label.setStyleSheet("font-weight: 600;" if self.inventory in ("pipes", "fifos") else "")
         if self.inventory == "pipes":
             self.filter_label.setText("Reference:"); items = ["All Pipes", "Has Readers", "Has Writers", "Read/Write FD", "Multi-process"]
         elif self.inventory == "fifos":
@@ -724,12 +724,12 @@ def create_applet(parent=None): return IPCInspectorTab(parent)
 
 def run_standalone():
     import sys
-    app = QApplication.instance() or QApplication(sys.argv); app.setApplicationName(APPLET_NAME); app.setOrganizationName("brunonlinespace"); app.setStyleSheet(STANDALONE_STYLESHEET)
+    app = QApplication.instance() or QApplication(sys.argv); app.setApplicationName(APPLET_NAME); app.setOrganizationName("brunonlinespace")
     window = QMainWindow(); window.setWindowTitle(f"{APPLET_NAME} {APPLET_VERSION} — LinSpectacles Applet"); icon_path = Path(__file__).resolve().parent / "icon.png"
     if icon_path.is_file():
         from PyQt6.QtGui import QIcon
         window.setWindowIcon(QIcon(str(icon_path)))
-    window.setCentralWidget(IPCInspectorTab()); window.resize(1220, 780); window.show(); return app.exec()
+    window.setCentralWidget(IPCInspectorTab()); window.setStyleSheet(STANDALONE_STYLESHEET); window.resize(1220, 780); window.show(); return app.exec()
 
 
 if __name__ == "__main__": raise SystemExit(run_standalone())
