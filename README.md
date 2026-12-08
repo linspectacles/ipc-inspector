@@ -9,16 +9,16 @@ Current release: **0.0.15**
 Repository: <https://github.com/linspectacles/ipc-inspector>
 
 <p align="center">
-  <a href="https://github.com/brunonlinespace/brunonlinespace/blob/main/linspectacles/ipc-inspector.png">
+  <a href="https://github.com/linspectacles/linspectacles/blob/main/screenshots/applets/ipc-inspector.png">
     <img
-      src="https://raw.githubusercontent.com/brunonlinespace/brunonlinespace/main/linspectacles/ipc-inspector.png"
+      src="https://raw.githubusercontent.com/linspectacles/linspectacles/main/screenshots/applets/ipc-inspector.png"
       alt="IPC Inspector screenshot"
       width="900"
     >
   </a>
 </p>
 
-## What IPC Inspector is
+## Overview
 
 IPC Inspector brings several Linux IPC inventories into one specialist applet while preserving the fact that they are different kernel interfaces with different semantics.
 
@@ -39,7 +39,7 @@ Each view has its own lazily acquired snapshot and acquisition time. Switching v
 - Independent per-view search, filters, sorting, columns and Metadata Details.
 - No IPC object creation, connection, removal, permission change, send or receive operations.
 
-## Inventories
+## Data sources and acquisition
 
 ### Pipes and FIFOs
 
@@ -57,13 +57,13 @@ Queues are discovered through `/dev/mqueue`; `mq_getattr()` is used read-only wh
 
 `/proc/sysvipc/shm`, `/proc/sysvipc/sem` and `/proc/sysvipc/msg` provide the visible System V objects in the current IPC namespace.
 
-## Technical boundaries
-
-IPC Inspector does not use `lsof`, `ss`, `netstat`, `ipcs`, `ipcrm`, `nsenter`, `setns`, `unshare`, Docker or Podman as inventory backends. It never creates, removes, connects to, sends to, receives from, resizes or changes permissions on IPC objects.
-
-## Interface and export
+## Interface
 
 A top-level View dropdown selects Pipes, FIFOs, Unix Sockets, POSIX Queues or SysV IPC. Context-only FIFO actions appear only when applicable. Options provides Appearance, Sources, Export and About, with standard Plain Text / CSV / JSON / Markdown export.
+
+## Read-only and scope boundaries
+
+IPC Inspector does not use `lsof`, `ss`, `netstat`, `ipcs`, `ipcrm`, `nsenter`, `setns`, `unshare`, Docker or Podman as inventory backends. It never creates, removes, connects to, sends to, receives from, resizes or changes permissions on IPC objects.
 
 ## Useful keyboard shortcuts
 
@@ -85,6 +85,8 @@ The current source is directly runnable on Linux. Runtime requirements are delib
 - Linux with procfs; individual IPC views also depend on the corresponding kernel interface being mounted/exposed, such as `/dev/mqueue` for POSIX queues.
 
 A local virtual environment is a straightforward way to run the applet without installing its Python GUI dependency into the system Python environment:
+
+The standalone launcher imports the `linspectacles_ipc_inspector` package. If your extracted source folder has a different name (for example, `ipc-inspector-main` after downloading from GitHub), rename it to `linspectacles_ipc_inspector` first. Run the following commands from its parent directory:
 
 ```bash
 python3 -m venv .venv
@@ -115,15 +117,15 @@ The applet source is contained in:
 linspectacles_ipc_inspector/
 ├── __init__.py
 ├── applet.json
-├── standalone.py
 ├── LICENSE
 ├── README.md
+├── standalone.py
 └── ipc_inspector/
     ├── __init__.py
-    ├── applet.py
     ├── _support.py
-    ├── ipc_data.py
+    ├── applet.py
     ├── icon.png
+    ├── ipc_data.py
     └── README.md
 ```
 
@@ -131,7 +133,7 @@ linspectacles_ipc_inspector/
 
 ## Configuration
 
-UI preferences are stored through Qt `QSettings` under the `brunonlinespace` organisation and the applet’s application name. The exact persisted presentation fields depend on the applet, but are limited to UI/inspection presentation state such as view/filter choices, columns, sorting, splitter/layout state and Metadata Details where implemented.
+UI preferences are stored through Qt `QSettings` under the `brunonlinespace` organisation and the applet’s application name. IPC Inspector saves the selected inventory, per-inventory column widths, visibility and sorting, splitter sizes for each layout, and Metadata Details visibility and layout.
 
 The applet does not use configuration persistence as a path to modify the inspected Linux subsystem.
 
@@ -147,6 +149,7 @@ GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE).
 
 - LinSpectacles organisation: <https://github.com/linspectacles/>
 - LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
+- LinSpectacles Fedora COPR: <https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/>
 - Repository: <https://github.com/linspectacles/ipc-inspector>
 - Issues: <https://github.com/linspectacles/ipc-inspector/issues>
 
